@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: raceline_db
+    environment:
+      POSTGRES_USER: raceline_user
+      POSTGRES_PASSWORD: raceline_pass
+      POSTGRES_DB: raceline_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./api/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raceline_user -d raceline_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend
+  api:
+    build: ./api
+    container_name: raceline_api
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=raceline_user
+      - DB_PASSWORD=raceline_pass
+      - DB_NAME=raceline_db
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - CHROMA_PERSIST_DIR=/app/vectordb
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/app
+      - ./vectordb:/app/vectordb
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # React Frontend
+  web:
+    build: ./app
+    container_name: raceline_web
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./app:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE=http://localhost:8000
+    command: npm run dev -- --host
+
+volumes:
+  postgres_data:
