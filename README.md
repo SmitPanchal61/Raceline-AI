@@ -368,17 +368,13 @@ Potential improvements and features:
 - [ ] User authentication and saved queries
 - [ ] Mobile app version
 
-## 📝 License
-
-[Add your license here]
-
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📧 Contact
 
-[Add your contact information]
+smitpanchal1661@gmail.com
 
 ---
 
